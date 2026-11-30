@@ -2,6 +2,16 @@
 Changelog for package llm_memory_agent
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+* Nav2 adapter: door/aisle-aware routing over the config's ``connections`` graph
+  (``avoid_doors`` is now honoured) and blocked-door detection from Nav2 feedback
+  (``NavResult.blocked_door``), in the ROS-free ``robot/nav2_routing.py``.
+* Gazebo warehouse world with two aisles, its map and ``config/warehouse_gz.yaml``;
+  ``agent_sim.launch.py`` gains ``world:=``, ``map:=``, ``x_pose:=``/``y_pose:=``/
+  ``yaw:=`` and ``start_agent:=``, and sends AMCL the spawn pose.
+* ``config/warehouse_isaac.yaml`` (placeholder poses) for Isaac Sim's warehouse.
+
 0.1.0 (2026-11-11)
 ------------------
 * First release.

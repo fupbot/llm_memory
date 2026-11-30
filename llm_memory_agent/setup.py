@@ -14,6 +14,8 @@ setup(
         (f"share/{package_name}", ["package.xml"]),
         (f"share/{package_name}/config", glob("config/*.yaml")),
         (f"share/{package_name}/launch", glob("launch/*.launch.py")),
+        (f"share/{package_name}/worlds", glob("worlds/*.sdf*")),
+        (f"share/{package_name}/maps", glob("maps/*.yaml") + glob("maps/*.pgm")),
     ],
     install_requires=["setuptools", "PyYAML", "anthropic", "chromadb"],
     zip_safe=False,

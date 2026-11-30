@@ -7,6 +7,17 @@ All notable changes to this repository. Each package also has its own
 [llm_memory_mcp](llm_memory_mcp/CHANGELOG.rst),
 [llm_memory_agent](llm_memory_agent/CHANGELOG.rst).
 
+## Unreleased
+
+- **llm_memory_agent**: doors and aisles in the Nav2 adapter. `navigate_to` routes on
+  the config's graph (honouring `avoid_doors` and doors found blocked this session)
+  and sends the route as `NavigateThroughPoses` waypoints; a feedback monitor reports
+  `blocked_door` when Nav2 replans a long detour, retries or aborts inside a door's
+  checkpoint. New Gazebo warehouse world and map (`world:=warehouse`, now the default
+  in `agent_sim.launch.py`, which also gains `map:=`, spawn pose and `start_agent:=`
+  arguments), an Isaac Sim config and pallet script, and demo scripts in
+  `scripts/demo/`.
+
 ## 0.1.0 (2026-11-11)
 
 First release. Supports ROS 2 Humble, Jazzy and Lyrical; Python 3.10+.

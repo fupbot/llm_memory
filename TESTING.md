@@ -114,8 +114,11 @@ exercised by the full stack in step 6.
 
 ## 6. Full stack: Gazebo + Nav2 + agent + capture (Docker)
 
-Status: not yet run end to end. Expect to adjust things, especially the named poses
-in `llm_memory_agent/config/tb3_sandbox.yaml` (check them in RViz).
+Status: not yet run end to end. Expect to adjust things. The default world is the
+warehouse (`world:=warehouse`, poses in `llm_memory_agent/config/warehouse_gz.yaml`);
+`world:=sandbox` is Nav2's TurtleBot3 world (`tb3_sandbox.yaml`, the only option on
+Humble). Check the named poses in RViz on the first run. For the blocked-aisle demo,
+see [scripts/demo/README.md](scripts/demo/README.md).
 
 If the LLM is Ollama on the host, it must listen on all interfaces so the container
 can reach it (by default it only accepts connections from the host itself):
@@ -139,10 +142,11 @@ ros2 launch llm_memory_agent agent_sim.launch.py provider:=ollama model:=<your-m
 ros2 launch llm_memory_capture capture.launch.py &
 ros2 topic echo /llm_memory_agent/response &
 ros2 topic pub --once /llm_memory_agent/command std_msgs/msg/String \
-  "{data: 'Go to the north bay and tell me what you see'}"
+  "{data: 'Take this to dock 3.'}"
 ```
 
-Expected: the node logs `Ready. LLM ollama:<model>`, Nav2 drives the TurtleBot, a
+Expected: the node logs `Ready. LLM ollama:<model>` and a `Route to dock_3 ...` line,
+Nav2 drives the TurtleBot down aisle A, a
 JSON response is published, and both the agent and the capture node write notes to
 `/root/llm_memory_bundle` (a Docker volume).
 

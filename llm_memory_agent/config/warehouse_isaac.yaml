@@ -1,0 +1,59 @@
+# Named locations for Isaac Sim's warehouse with Nova Carter (Isaac Sim > Robotics
+# Examples > ROS2 > Navigation > Carter Navigation) driven by NVIDIA's
+# carter_navigation Nav2 launch (github.com/isaac-sim/IsaacSim-ros_workspaces).
+#
+# Same location and aisle names as warehouse_gz.yaml, so the agent, the prompts and
+# the memories are identical across the two simulators: only this file changes.
+#
+# !! PLACEHOLDER POSES: NOT YET MEASURED. !!
+# Before recording: pick two adjacent aisles in the warehouse, then read every pose
+# below off RViz (Publish Point, or `ros2 topic echo /clicked_point`) and the door
+# circles too. Rules of thumb:
+# - aisle A is the direct route from receiving to dock_3, aisle B the longer one;
+# - each door circle should cover its whole aisle *including the entrance node*
+#   (aisle_a_s / aisle_a_n). Carter's LiDAR sees much further than a TurtleBot3's,
+#   so Nav2 may see the pallet and replan while the robot is still at the entrance;
+# - put the pallet (isaac/place_pallet.py) in the middle of aisle A, filling it.
+environment_resource: map://isaac_warehouse
+frame_id: map
+pose_topic: amcl_pose
+navigate_action: navigate_to_pose
+through_action: navigate_through_poses
+arrival_tolerance: 0.8
+perception_radius: 1.5
+nav_timeout_s: 300.0
+
+detour_factor: 1.6
+detour_slack_m: 1.5
+detour_confirm_samples: 5
+max_recoveries: 2
+
+locations:
+  receiving: {x: -6.0, y: -14.0, yaw: 1.57, description: "Receiving area; inbound goods arrive here"}
+  charging:  {x: 0.0,  y: -14.0, yaw: 1.57, description: "Charging station"}
+  aisle_a_s: {x: -6.0, y: -10.0, yaw: 1.57, description: "South end of aisle A"}
+  aisle_a_n: {x: -6.0, y: 6.0,   yaw: 1.57, description: "North end of aisle A"}
+  aisle_b_s: {x: -2.0, y: -10.0, yaw: 1.57, description: "South end of aisle B"}
+  aisle_b_n: {x: -2.0, y: 6.0,   yaw: 1.57, description: "North end of aisle B"}
+  dock_3:    {x: -6.0, y: 10.0,  yaw: 1.57, description: "Loading dock 3; outbound goods leave here"}
+
+connections:
+  - [receiving, aisle_a_s]
+  - [receiving, aisle_b_s]
+  - [receiving, charging]
+  - [charging, aisle_b_s]
+  - [aisle_a_s, aisle_b_s]
+  - [aisle_a_s, aisle_a_n, aisle_a]
+  - [aisle_b_s, aisle_b_n, aisle_b]
+  - [aisle_a_n, aisle_b_n]
+  - [aisle_a_n, dock_3]
+  - [aisle_b_n, dock_3]
+
+doors:
+  aisle_a: {x: -6.0, y: -2.0, radius: 8.5}
+  aisle_b: {x: -2.0, y: -2.0, radius: 8.5}
+
+objects:
+  fire_extinguisher: {x: -6.5, y: -14.5}
+  charging_pad:      {x: 0.0,  y: -14.5}
+  outbound_crate:    {x: -5.5, y: 10.5}

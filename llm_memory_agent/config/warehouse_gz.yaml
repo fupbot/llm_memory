@@ -1,0 +1,64 @@
+# Named locations for the warehouse_aisles Gazebo world (worlds/warehouse_aisles.sdf.xacro,
+# generated with scripts/demo/gen_warehouse.py together with maps/warehouse_aisles.*).
+#
+# Layout (map frame, meters): an 8 x 15 m room. Three shelf rows run north-south from
+# y=-4 to y=+4 and leave two aisles between them:
+#   aisle A at x=-1.35: the direct route from receiving (south) to dock_3 (north);
+#   aisle B at x=+1.35: the longer way round.
+# The robot spawns at `receiving`. scripts/demo/pallet.sh drops a pallet in aisle A.
+#
+# Poses come from the generator's geometry; check them in RViz (Publish Point) on
+# the first run.
+environment_resource: map://warehouse_aisles
+frame_id: map
+pose_topic: amcl_pose
+navigate_action: navigate_to_pose
+through_action: navigate_through_poses
+arrival_tolerance: 0.6
+perception_radius: 1.2
+nav_timeout_s: 240.0
+
+# Blocked-door detection (robot/nav2_routing.py): a door counts as blocked when, while
+# driving through it, Nav2's remaining distance exceeds detour_factor x the remaining
+# route length + detour_slack_m for detour_confirm_samples feedback messages in a row,
+# or after max_recoveries recoveries, or if Nav2 aborts there.
+detour_factor: 1.6
+detour_slack_m: 1.0
+detour_confirm_samples: 5
+max_recoveries: 2
+
+locations:
+  receiving: {x: -1.35, y: -6.3, yaw: 1.57,  description: "Receiving area, south wall; inbound goods arrive here"}
+  charging:  {x: 2.9,   y: -6.3, yaw: 1.57,  description: "Charging station, south-east corner"}
+  aisle_a_s: {x: -1.35, y: -4.7, yaw: 1.57,  description: "South end of aisle A"}
+  aisle_a_n: {x: -1.35, y: 4.7,  yaw: 1.57,  description: "North end of aisle A"}
+  aisle_b_s: {x: 1.35,  y: -4.7, yaw: 1.57,  description: "South end of aisle B"}
+  aisle_b_n: {x: 1.35,  y: 4.7,  yaw: 1.57,  description: "North end of aisle B"}
+  dock_3:    {x: -1.35, y: 6.3,  yaw: 1.57,  description: "Loading dock 3, north wall; outbound goods leave here"}
+
+# [a, b] is open floor; [a, b, door] passes through a named door or aisle. The agent
+# can pass avoid_doors=[...] to route around one.
+connections:
+  - [receiving, aisle_a_s]
+  - [receiving, aisle_b_s]
+  - [receiving, charging]
+  - [charging, aisle_b_s]
+  - [aisle_a_s, aisle_b_s]
+  - [aisle_a_s, aisle_a_n, aisle_a]
+  - [aisle_b_s, aisle_b_n, aisle_b]
+  - [aisle_a_n, aisle_b_n]
+  - [aisle_a_n, dock_3]
+  - [aisle_b_n, dock_3]
+
+# A circle around each aisle. Blockage is only blamed on an aisle while the robot is
+# inside its circle and driving the edge tagged with it.
+doors:
+  aisle_a: {x: -1.35, y: 0.0, radius: 4.2}
+  aisle_b: {x: 1.35,  y: 0.0, radius: 4.2}
+
+# Simulated perception (see robot/nav2.py): virtual objects at map positions, "seen"
+# within perception_radius.
+objects:
+  fire_extinguisher: {x: -2.0, y: -6.8}
+  charging_pad:      {x: 2.9,  y: -6.6}
+  outbound_crate:    {x: -1.0, y: 6.8}

@@ -117,15 +117,26 @@ docker compose run --rm jazzy-sim
 colcon build && source install/setup.bash
 ros2 launch llm_memory_agent agent_sim.launch.py   # or: provider:=ollama model:=<model>
 # in another shell:
-ros2 topic pub --once /llm_memory_agent/command std_msgs/msg/String "{data: 'Go to the north bay and tell me what you see'}"
+ros2 topic pub --once /llm_memory_agent/command std_msgs/msg/String "{data: 'Take this to dock 3.'}"
 ros2 topic echo /llm_memory_agent/response
 ```
 
-Status: the Nav2 adapter and launch file are written but haven't been run in Gazebo
-yet, and the named poses in `llm_memory_agent/config/tb3_sandbox.yaml` need checking
-in RViz. Perception in Gazebo is simulated from configured object positions. To use
-a host Ollama from the container, start it with `OLLAMA_HOST=0.0.0.0 ollama serve`;
-see [TESTING.md](TESTING.md) step 6.
+The default world (`world:=warehouse`, Jazzy or newer) is a small warehouse with two
+aisles between `receiving` and `dock_3`; `world:=sandbox` is Nav2's TurtleBot3 world.
+Doors and aisles work with Nav2 as they do in the built-in simulator: the adapter
+routes on the config's graph (honouring `avoid_doors`) and sends the route as Nav2
+waypoints; when an obstacle that isn't on the map (a pallet in an aisle) makes Nav2
+replan a long detour, retry, or give up inside the aisle, the goal is cancelled and
+reported as `blocked_door`, which is written to memory. [`scripts/demo/`](scripts/demo/)
+has the "blocked aisle" demo: drop a pallet, run a session, restart the agent, run it
+again. The same config names work in Isaac Sim ([`isaac/`](isaac/)).
+
+Status: the adapter's routing and blockage detection are unit tested, but the Gazebo
+and Isaac Sim runs haven't been done end to end yet, and the poses in
+`llm_memory_agent/config/warehouse_isaac.yaml` are placeholders to measure in RViz.
+Perception in simulation comes from configured object positions. To use a host
+Ollama from the container, start it with `OLLAMA_HOST=0.0.0.0 ollama serve`; see
+[TESTING.md](TESTING.md) step 6.
 
 ## Not a rosbag replacement
 
